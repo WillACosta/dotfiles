@@ -145,7 +145,7 @@ workspaces:
     keep_alive: false
 
   - name: '3'
-      # Optional override for the workspace label used in 3rd-party apps.
+    # Optional override for the workspace label used in 3rd-party apps.
     # Does not need to be unique.
     display_name: "Notes"
 
@@ -240,6 +240,9 @@ workspaces:
     # Optionally prevent workspace from being deactivated when empty.
     keep_alive: false
 
+  - name: 'b'
+  - name: 'z'
+
 
 window_rules:
   # Browsers
@@ -304,6 +307,30 @@ window_rules:
 
 
 binding_modes:
+  - name: 'service'
+    keybindings:
+      - commands: ['wm-disable-binding-mode --name service', 'wm-reload-config']
+        bindings: ['escape']
+      - commands: ['wm-disable-binding-mode --name service', 'toggle-floating --centered']
+        bindings: ['f']
+      # GlazeWM maintenance shortcuts that share keys with workspace sends.
+      - commands: ['wm-disable-binding-mode --name service', 'close']
+        bindings: ['c']
+      - commands: ['wm-disable-binding-mode --name service', 'wm-redraw']
+        bindings: ['w']
+      - commands: ['wm-exit']
+        bindings: ['q']
+
+  - name: 'app'
+    keybindings:
+      - commands: ['wm-disable-binding-mode --name app']
+        bindings: ['escape']
+      # The Windows desktop apps must register their URL protocols.
+      - commands: ['wm-disable-binding-mode --name app', 'shell-exec --hide-window cmd.exe /d /c start "" notion://www.notion.so/']
+        bindings: ['n']
+      - commands: ['wm-disable-binding-mode --name app', 'shell-exec --hide-window cmd.exe /d /c start "" spotify:']
+        bindings: ['s']
+
   # When enabled, the focused window can be resized via arrow keys or HJKL.
   - name: 'resize'
     keybindings:
@@ -340,31 +367,26 @@ keybindings:
   - commands: ['move --direction down']
     bindings: ['alt+shift+j', 'alt+shift+down']
 
-  # Resize focused window by a percentage or pixel amount.
-  - commands: ['resize --width -2%']
+  # Resize width in 80px steps. Use resize mode for height adjustments.
+  - commands: ['resize --width -80px']
     bindings: ['alt+n']
-  - commands: ['resize --width +2%']
+  - commands: ['resize --width +80px']
     bindings: ['alt+m']
-  - commands: ['resize --height +2%']
-    bindings: ['alt+,']
-  - commands: ['resize --height -2%']
-    bindings: ['alt+.']
 
-  # As an alternative to the resize keybindings above, resize mode enables
-  # resizing via arrow keys or HJKL. The binding mode is defined above with
-  # the name 'resize'.
+  - commands: ['wm-enable-binding-mode --name service']
+    bindings: ['alt+shift+oem_semicolon']
+  - commands: ['wm-enable-binding-mode --name app']
+    bindings: ['alt+shift+oem_period']
   - commands: ['wm-enable-binding-mode --name resize']
-    bindings: ['alt+r']
+    bindings: ['ctrl+alt+r']
 
-  # Disables window management and all other keybindings until alt+shift+p
-  # is pressed again.
+  # Press the same shortcut again to resume window management.
   - commands: ['wm-toggle-pause']
-    bindings: ['alt+shift+p']
+    bindings: ['ctrl+alt+shift+p']
 
-  # Change tiling direction. This determines where new tiling windows will
-  # be inserted.
+  # Alt+/ alternates horizontal and vertical tiling.
   - commands: ['toggle-tiling-direction']
-    bindings: ['alt+v']
+    bindings: ['alt+oem_question', 'alt+v']
 
   # Change focus from tiling windows -> floating -> fullscreen.
   - commands: ['wm-cycle-focus']
@@ -376,7 +398,7 @@ keybindings:
 
   # Change the focused window to be tiling.
   - commands: ['toggle-tiling']
-    bindings: ['alt+t']
+    bindings: ['ctrl+alt+t']
 
   # Change the focused window to be fullscreen.
   - commands: ['toggle-fullscreen']
@@ -386,25 +408,11 @@ keybindings:
   - commands: ['toggle-minimized']
     bindings: ['alt+shift+m']
 
-  # Close focused window.
-  - commands: ['close']
-    bindings: ['alt+shift+q']
-
-  # Kill GlazeWM process safely.
-  - commands: ['wm-exit']
-    bindings: ['alt+shift+e']
-
   # Re-evaluate configuration file.
   - commands: ['wm-reload-config']
     bindings: ['ctrl+alt+shift+r']
 
-  # Redraw all windows.
-  - commands: ['wm-redraw']
-    bindings: ['alt+shift+w']
-
-  # Launch CMD terminal. Alternatively, use `shell-exec wt` or
-  # `shell-exec %ProgramFiles%/Git/git-bash.exe` to start Windows
-  # Terminal and Git Bash respectively.
+  # Launch Git Bash.
   - commands: ['shell-exec %ProgramFiles%/Git/git-bash.exe']
     bindings: ['alt+enter']
 
@@ -414,11 +422,11 @@ keybindings:
   - commands: ['focus --prev-active-workspace']
     bindings: ['alt+a']
 
-  # Focus the workspace that last had focus.
+  # Alt+Tab takes over the Windows app switcher while GlazeWM is active.
   - commands: ['focus --recent-workspace']
-    bindings: ['alt+d']
+    bindings: ['alt+tab', 'alt+d']
 
-  # Change focus to a workspace defined in `workspaces` config.
+  # AeroSpace workspace keys, using the existing GlazeWM workspace IDs.
   - commands: ['focus --workspace 1']
     bindings: ['alt+q']
   - commands: ['focus --workspace 2']
@@ -439,6 +447,10 @@ keybindings:
     bindings: ['alt+o']
   - commands: ['focus --workspace 0']
     bindings: ['alt+p']
+  - commands: ['focus --workspace b']
+    bindings: ['alt+b']
+  - commands: ['focus --workspace z']
+    bindings: ['alt+z']
 
   # Move the focused window's parent workspace to a monitor in a given
   # direction.
@@ -451,25 +463,28 @@ keybindings:
   - commands: ['move-workspace --direction down']
     bindings: ['alt+shift+s']
 
-  # Move focused window to a workspace defined in `workspaces` config.
-  - commands: ['move --workspace 1', 'focus --workspace 1']
+  # Send the focused window to another workspace and stay on this one.
+  - commands: ['move --workspace 1']
     bindings: ['alt+shift+q']
-  - commands: ['move --workspace 2', 'focus --workspace 2']
+  - commands: ['move --workspace 2']
     bindings: ['alt+shift+w']
-  - commands: ['move --workspace 3', 'focus --workspace 3']
+  - commands: ['move --workspace 3']
     bindings: ['alt+shift+e']
-  - commands: ['move --workspace 4', 'focus --workspace 4']
+  - commands: ['move --workspace 4']
     bindings: ['alt+shift+r']
-  - commands: ['move --workspace 5', 'focus --workspace 5']
+  - commands: ['move --workspace 5']
     bindings: ['alt+shift+t']
-  - commands: ['move --workspace 6', 'focus --workspace 6']
+  - commands: ['move --workspace 6']
     bindings: ['alt+shift+y']
-  - commands: ['move --workspace 7', 'focus --workspace 7']
+  - commands: ['move --workspace 7']
     bindings: ['alt+shift+u']
-  - commands: ['move --workspace 8', 'focus --workspace 8']
+  - commands: ['move --workspace 8']
     bindings: ['alt+shift+i']
-  - commands: ['move --workspace 9', 'focus --workspace 9']
+  - commands: ['move --workspace 9']
     bindings: ['alt+shift+o']
-  - commands: ['move --workspace 0', 'focus --workspace 0']
+  - commands: ['move --workspace 0']
     bindings: ['alt+shift+p']
-
+  - commands: ['move --workspace b']
+    bindings: ['alt+shift+b']
+  - commands: ['move --workspace z']
+    bindings: ['alt+shift+z']
