@@ -52,7 +52,7 @@ set guicursor=""
 set so=10
 set ai
 set si
-"set wrap
+set wrap
 set ruler
 
 set wildignore=.*

@@ -296,6 +296,10 @@ run = 'move-node-to-workspace brow'
 if.app-id = 'com.google.Chrome'
 run = 'move-node-to-workspace brow'
 
+[[on-window-detected]]
+if.app-id = 'company.thebrwoser.dia'
+run = 'move-node-to-workspace brow'
+
 ## Development Workspace
 [[on-window-detected]]
 if.app-id = 'dev.warp.Warp-Stable'
@@ -349,6 +353,10 @@ run = 'move-node-to-workspace crea'
 
 [[on-window-detected]]
 if.app-id = 'com.apple.freeform'
+run = 'move-node-to-workspace crea'
+
+[[on-window-detected]]
+if.app-id = 'ai.storyteller.photocrat'
 run = 'move-node-to-workspace crea'
 
 # [[on-window-detected]]

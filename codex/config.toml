@@ -1,8 +1,12 @@
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 approvals_reviewer = "user"
 notify = ["/Users/will/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient", "turn-ended"]
 service_tier = "default"
+
+## Defaults for new chats
+# approval_policy = "never"
+sandbox_mode = "workspace-write" ## "danger-full-access"
 
 [projects."/Users/will/workspace/projects/portfolio"]
 trust_level = "trusted"
@@ -109,6 +113,9 @@ memories = true
 [mcp_servers.github]
 url = "https://api.githubcopilot.com/mcp/"
 bearer_token_env_var = "GITHUB_PAT"
+
+[mcp_servers.github.tools.create_branch]
+approval_mode = "approve"
 
 [mcp_servers.node_repl]
 args = []

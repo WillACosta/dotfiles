@@ -157,7 +157,8 @@ SPACESHIP_PACKAGE_SHOW=false
 # Replace default commands
 alias ls='eza --icons=always'
 alias cd='z'
-alias ll="eza -l --header --no-permissions --no-user --group-directories-first --icons --git --all --loc"
+## --loc for languages
+alias ll="eza -l --header --no-permissions --no-user --group-directories-first --icons --git --all"
 alias lcode="eza --code"
 
 alias c="clear"
