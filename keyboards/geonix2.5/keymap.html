@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Geonix Rev. 2.5 · Keymap</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --black: #0b0a0e;
+      --panel: #16141c;
+      --line: #332d40;
+      --text: #f4eff9;
+      --muted: #b9b1c7;
+      --purple: #d3b5ff;
+      --mono: ui-monospace, "SF Mono", Consolas, monospace;
+      font: 100%/1.5 system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 840px 450px at 67% 0%, #2a1d3c 0%, transparent 78%),
+        var(--black);
+    }
+    main, footer { width: min(1200px, 100% - clamp(24px, 8vw, 112px)); margin-inline: auto; }
+    header { padding: clamp(32px, 6vw, 76px) 0 30px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(2.75rem, 7.5vw, 6.25rem); line-height: 1; font-weight: 650; letter-spacing: -.063em; }
+    h1 span { color: var(--purple); white-space: nowrap; padding-inline-start: .035em; }
+    header p { margin-top: 14px; color: var(--muted); }
+    h2 { font-size: 1.25rem; line-height: 1.2; }
+    h3 { font-size: 1.65rem; line-height: 1.2; overflow-wrap: anywhere; }
+    a { color: var(--purple); text-underline-offset: .2em; }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid #f0dfff; outline-offset: 3px; }
+    .label { font: .72rem/1.4 var(--mono); letter-spacing: .11em; text-transform: uppercase; color: var(--muted); }
+    .toolbar, .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    .toolbar { justify-content: space-between; padding-block: 14px; border-top: 1px solid var(--line); }
+    .profile-group, .layers { display: flex; flex-wrap: wrap; gap: 6px; }
+    .profile-group { background: #0f0d14; padding: 4px; border: 1px solid var(--line); border-radius: 12px; }
+    .profile, .layer, .shortcut, .jump {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 44px;
+      padding: 6px 12px;
+      background: transparent;
+      font-size: .875rem;
+    }
+    .profile { border-color: transparent; font-family: var(--mono); }
+    .layer { text-align: left; }
+    .layer span { color: var(--purple); margin-right: 7px; font: .78rem var(--mono); }
+    button[aria-pressed="true"], .jump:hover, .shortcut:hover, .profile:hover, .layer:hover {
+      background: #2c213c;
+      border-color: #8361a7;
+    }
+    .workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(232px, 258px); gap: 16px; }
+    .stage, .card { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; }
+    .stage { min-width: 0; background: radial-gradient(ellipse at 52% 75%, #281c38, #14121a 68%); }
+    .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 20px 0; }
+    .stage-head label:not([hidden]) { color: var(--muted); display: flex; gap: 7px; align-items: center; min-height: 44px; font-size: .82rem; cursor: pointer; }
+    input { accent-color: var(--purple); width: 16px; height: 16px; }
+    .board-scroll { overflow-x: auto; padding: 17px 17px 22px; scrollbar-color: #7b6196 #16121e; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: clamp(4px, .65vw, 8px);
+      min-width: 614px;
+      padding: 12px;
+      border: 1px solid #786491;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #302936, #16131c 30%, #100d16 76%, #332343);
+      box-shadow: inset 0 1px 1px #ffffff30, 0 4px 0 #291b39, 0 10px 18px #a365ff27;
+    }
+    .key {
+      min-width: 0;
+      min-height: 50px;
+      aspect-ratio: 1 / .98;
+      position: relative;
+      display: grid;
+      place-content: center;
+      gap: 2px;
+      padding: 4px 1px 7px;
+      border: 1px solid #4d465a;
+      border-bottom: 4px solid #15121c;
+      border-radius: 7px;
+      background: linear-gradient(#37323e, #26232c);
+      box-shadow: inset 0 1px 0 #ffffff19, 0 2px 3px #0008;
+      font: 650 clamp(.65rem, 1vw, .93rem)/1.1 var(--mono);
+      text-align: center;
+    }
+    .key[data-kind="action"] { background: linear-gradient(#4b375f, #32253f); border-color: #785a97; border-bottom-color: #20152a; }
+    .key[data-kind="transparent"] { border-style: dashed; border-width: 1px; background: #15111c; color: var(--muted); }
+    .key[data-kind="disabled"] { color: #a59bb0; background: #1a1621; }
+    .key:hover { border-color: var(--purple); }
+    .key[aria-pressed="true"], .key[data-highlight="true"] {
+      background: linear-gradient(#70528d, #4e3568);
+      border-color: #e0c6ff;
+      box-shadow: inset 0 1px 0 #ffffff38, 0 0 11px #c28cff42;
+      color: #fff;
+    }
+    .key > small { font: .58rem/1.1 var(--mono); color: #ead9ff; }
+    .key > .long { font-size: .66rem; }
+    .legend { padding: 0 20px 17px; color: var(--muted); font-size: .76rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { width: 11px; height: 11px; border: 1px solid #b092ca; border-radius: 3px; background: #5c4174; }
+    .swatch.transparent { border-style: dashed; background: transparent; }
+    .swatch.disabled { background: #1a1621; border-color: #70667d; }
+    .legend .mobile-hint { display: none; }
+    .card { padding: 18px 20px; min-width: 0; }
+    .inspector { min-height: 196px; background: linear-gradient(148deg, #241b31, var(--panel) 60%); }
+    .inspector h3 { margin: 9px 0 7px; }
+    .inspector p { color: var(--muted); }
+    code { font: .82rem/1.6 var(--mono); color: var(--purple); overflow-wrap: anywhere; }
+    #key-code { display: inline-block; background: #100d18; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; }
+    #key-description { margin-top: 12px; font-size: .9rem; }
+    .jump { margin-top: 15px; }
+    .details-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .card > p { color: var(--muted); margin-top: 7px; font-size: .85rem; }
+    .shortcut-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .shortcut { padding-inline: 9px; }
+    .shortcut kbd { font: .75rem var(--mono); color: var(--purple); margin-left: 5px; white-space: nowrap; }
+    details { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 10px; }
+    summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: var(--muted); }
+    .settings { margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 5px 12px; font: .78rem/1.5 var(--mono); }
+    .settings div { display: flex; gap: 10px; }
+    .settings dt { color: var(--muted); }
+    .settings dd { margin: 0; }
+    footer { padding: 25px 0 36px; display: flex; flex-wrap: wrap; gap: 10px 20px; color: var(--muted); font-size: .8rem; }
+    [hidden] { display: none; }
+    @media (max-width: 980px) {
+      .workbench { grid-template-columns: minmax(0, 1fr); }
+      .details-grid { grid-template-columns: 1fr 1fr; }
+      .details-grid .connections { grid-column: 1 / -1; }
+    }
+    @media (max-width: 700px) { .legend .mobile-hint { display: inline; } }
+    @media (max-width: 500px) {
+      .details-grid { grid-template-columns: 1fr; }
+      .stage-head, .card { padding-inline: 14px; }
+      .legend { padding-inline: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Geonix <span>Rev. 2.5</span></h1>
+      <p>4 × 12 ortholinear keymap · Select a layer, then choose a key to inspect.</p>
+    </header>
+
+    <div class="toolbar">
+      <div id="profiles" class="profile-group" role="group" aria-label="Saved Vial layout"></div>
+      <div id="layers" class="layers" role="group" aria-label="Layer"></div>
+    </div>
+
+    <div class="workbench">
+      <section class="stage" aria-labelledby="layer-title">
+        <div class="stage-head">
+          <h2 id="layer-title"></h2>
+          <label id="inherited-control"><input type="checkbox" id="inherited" checked> Show base keys</label>
+        </div>
+        <div class="board-scroll">
+          <div id="board" class="board" role="group" aria-label="Keymap. Use arrow keys to move and Enter to inspect."></div>
+        </div>
+        <div class="legend">
+          <span><i class="swatch" aria-hidden="true"></i> Layer, macro or device action</span>
+          <span><i class="swatch transparent" aria-hidden="true"></i> Transparent</span>
+          <span><i class="swatch disabled" aria-hidden="true"></i> Disabled</span>
+          <span class="mobile-hint">Swipe to see all columns</span>
+        </div>
+      </section>
+
+      <section class="card inspector" aria-label="Key inspector">
+        <div aria-live="polite" aria-atomic="true">
+          <p class="label" id="key-position"></p>
+          <h3 id="key-title"></h3>
+          <code id="key-code"></code>
+          <p id="key-description"></p>
+        </div>
+        <button type="button" id="jump" class="jump" hidden></button>
+      </section>
+    </div>
+
+    <div class="details-grid">
+      <section class="card connections">
+        <h2>Connection profiles</h2>
+        <p id="connection-hint"></p>
+        <div id="connection-list" class="shortcut-list"></div>
+      </section>
+      <section class="card">
+        <h2>Combos</h2>
+        <p id="combo-hint"></p>
+        <div id="combo-list" class="shortcut-list"></div>
+      </section>
+      <section class="card">
+        <h2>Text macros</h2>
+        <p id="macro-hint"></p>
+        <div id="macro-list" class="shortcut-list"></div>
+      </section>
+    </div>
+
+    <details>
+      <summary>Vial export settings</summary>
+      <p id="export-summary"></p>
+      <p class="label">Settings by export ID</p>
+      <dl id="settings" class="settings"></dl>
+    </details>
+    <noscript><p>Enable JavaScript to explore the keymap, or open the <a href="README.md">keymap guide</a>.</p></noscript>
+  </main>
+  <footer>
+    <a id="source-link" href="Will.vil">Will.vil</a>
+    <a href="README.md">Keymap guide</a>
+    <a href="https://chosfox.com/pages/user-manual">Chosfox manuals</a>
+  </footer>
+
+  <!-- Offline snapshots of the adjacent .vil exports. Macro payloads are represented by slot purpose. -->
+  <script type="application/json" id="keymap-data">
+    {
+      "Will": {
+        "layout": [
+          [
+            ["KC_GRAVE", "KC_Q", "KC_W", "KC_E", "KC_R", "KC_T", "KC_Y", "KC_U", "KC_I", "KC_O", "KC_P", "KC_BSPACE"],
+            ["KC_TAB", "KC_A", "KC_S", "KC_D", "KC_F", "KC_G", "KC_H", "KC_J", "KC_K", "KC_L", "KC_SCOLON", "KC_QUOTE"],
+            ["LSFT_T(KC_ESCAPE)", "KC_Z", "KC_X", "KC_C", "KC_V", "KC_B", "KC_N", "KC_M", "KC_COMMA", "KC_DOT", "KC_SLASH", "KC_ENTER"],
+            ["MO(3)", "LT2(KC_ENTER)", "KC_DELETE", "KC_LCTRL", "KC_LALT", "KC_LGUI", "LT1(KC_SPACE)", "KC_LGUI", "KC_LALT", "KC_LCTRL", "KC_HOME", "KC_END"]
+          ],
+          [
+            ["KC_TRNS", "KC_1", "KC_2", "KC_3", "KC_4", "KC_5", "KC_6", "KC_7", "KC_8", "KC_9", "KC_0", "KC_TRNS"],
+            ["KC_TRNS", "KC_TRNS", "KC_KP_SLASH", "KC_BSLASH", "KC_LBRACKET", "KC_RBRACKET", "KC_MINUS", "KC_EQUAL", "KC_GRAVE", "KC_DOT", "KC_TRNS", "KC_TRNS"],
+            ["KC_TRNS", "KC_TRNS", "LSFT(KC_SLASH)", "LSFT(KC_BSLASH)", "LSFT(KC_LBRACKET)", "LSFT(KC_RBRACKET)", "LSFT(KC_MINUS)", "LSFT(KC_EQUAL)", "LSFT(KC_GRAVE)", "KC_KP_COMMA", "KC_TRNS", "KC_TRNS"],
+            ["KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_NO", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "TO(0)"]
+          ],
+          [
+            ["KC_TRNS", "KC_BRID", "KC_BRIU", "KC_MPRV", "KC_MPLY", "KC_MNXT", "KC_MUTE", "KC_VOLD", "KC_VOLU", "KC_TRNS", "KC_TRNS", "KC_TRNS"],
+            ["M0", "KC_F2", "KC_F5", "KC_TRNS", "KC_F11", "KC_F12", "KC_LEFT", "KC_DOWN", "KC_UP", "KC_RIGHT", "KC_TRNS", "KC_DELETE"],
+            ["M1", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_WH_L", "KC_WH_D", "KC_WH_U", "KC_WH_R", "KC_TRNS", "KC_TRNS"],
+            ["KC_TRNS", "KC_NO", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS"]
+          ],
+          [
+            ["USER04", "USER01", "USER02", "USER03", "USER00", "RGB_MOD", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "USER08"],
+            ["KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS"],
+            ["KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "RGB_VAI", "USER16"],
+            ["KC_NO", "KC_TRNS", "USER11", "USER05", "USER12", "KC_TRNS", "USER09", "KC_TRNS", "KC_TRNS", "RGB_SPD", "RGB_VAD", "RGB_SPI"]
+          ]
+        ],
+        "vial_protocol": 6,
+        "via_protocol": 9,
+        "settings": {"1": 0, "2": 50, "3": 0, "4": 175, "5": 5, "6": 5000, "7": 200, "9": 10, "10": 20, "11": 8, "12": 10, "13": 30, "14": 10, "15": 80, "16": 8, "17": 40, "18": 0, "19": 80, "20": 5, "21": 128, "22": 1, "23": 0, "24": 0, "25": 200, "26": 0, "27": 0},
+        "combos": [[0, ["KC_J", "KC_K"], "KC_BSPACE"], [1, ["KC_Q", "KC_W"], "KC_TAB"]],
+        "macros": {"0": "Work email", "1": "Personal email"}
+      },
+      "Default": {
+        "layout": [
+          [
+            ["KC_TAB", "KC_Q", "KC_W", "KC_E", "KC_R", "KC_T", "KC_Y", "KC_U", "KC_I", "KC_O", "KC_P", "KC_BSPACE"],
+            ["KC_ESCAPE", "KC_A", "KC_S", "KC_D", "KC_F", "KC_G", "KC_H", "KC_J", "KC_K", "KC_L", "KC_SCOLON", "KC_QUOTE"],
+            ["KC_LSHIFT", "KC_Z", "KC_X", "KC_C", "KC_V", "KC_B", "KC_N", "KC_M", "KC_COMMA", "KC_DOT", "KC_UP", "KC_ENTER"],
+            ["MO(2)", "KC_SPACE", "KC_DELETE", "KC_LCTRL", "KC_LALT", "KC_LGUI", "KC_SPACE", "KC_RGUI", "KC_SLASH", "KC_LEFT", "KC_DOWN", "KC_RIGHT"]
+          ],
+          [
+            ["KC_TAB", "KC_Q", "KC_W", "KC_E", "KC_R", "KC_T", "KC_Y", "KC_U", "KC_I", "KC_O", "KC_P", "KC_BSPACE"],
+            ["KC_ESCAPE", "KC_A", "KC_S", "KC_D", "KC_F", "KC_G", "KC_H", "KC_J", "KC_K", "KC_L", "KC_SCOLON", "KC_QUOTE"],
+            ["KC_LSHIFT", "KC_Z", "KC_X", "KC_C", "KC_V", "KC_B", "KC_N", "KC_M", "KC_COMMA", "KC_DOT", "KC_UP", "KC_ENTER"],
+            ["MO(3)", "KC_SPACE", "KC_DELETE", "KC_LCTRL", "KC_LGUI", "KC_LALT", "KC_SPACE", "KC_RGUI", "KC_SLASH", "KC_LEFT", "KC_DOWN", "KC_RIGHT"]
+          ],
+          [
+            ["USER04", "USER01", "USER02", "USER03", "USER00", "RGB_MOD", "TO(1)", "TO(0)", "KC_LBRACKET", "KC_RBRACKET", "KC_BSLASH", "USER08"],
+            ["KC_GRAVE", "KC_1", "KC_2", "KC_3", "KC_4", "KC_5", "KC_6", "KC_7", "KC_8", "KC_9", "KC_0", "KC_MINUS"],
+            ["KC_LSHIFT", "KC_INSERT", "KC_DELETE", "KC_HOME", "KC_END", "KC_PGUP", "KC_PGDOWN", "KC_M", "KC_COMMA", "KC_DOT", "RGB_VAI", "USER16"],
+            ["KC_NO", "KC_SPACE", "USER11", "USER05", "USER12", "KC_LGUI", "USER09", "KC_RGUI", "KC_EQUAL", "RGB_SPD", "RGB_VAD", "RGB_SPI"]
+          ],
+          [
+            ["USER04", "USER01", "USER02", "USER03", "USER00", "RGB_MOD", "TO(1)", "TO(0)", "KC_LBRACKET", "KC_RBRACKET", "KC_BSLASH", "USER08"],
+            ["KC_GRAVE", "KC_1", "KC_2", "KC_3", "KC_4", "KC_5", "KC_6", "KC_7", "KC_8", "KC_9", "KC_0", "KC_MINUS"],
+            ["KC_LSHIFT", "KC_INSERT", "KC_DELETE", "KC_HOME", "KC_END", "KC_PGUP", "KC_PGDOWN", "KC_M", "KC_COMMA", "KC_DOT", "RGB_VAI", "USER16"],
+            ["KC_NO", "KC_SPACE", "USER11", "USER05", "USER12", "KC_LALT", "USER09", "KC_RGUI", "KC_EQUAL", "RGB_SPD", "RGB_VAD", "RGB_SPI"]
+          ]
+        ],
+        "vial_protocol": 6,
+        "via_protocol": 9,
+        "settings": {"1": 0, "2": 50, "3": 0, "4": 175, "5": 5, "6": 5000, "7": 200, "9": 10, "10": 20, "11": 8, "12": 10, "13": 30, "14": 10, "15": 80, "16": 8, "17": 40, "18": 0, "19": 80, "20": 5, "21": 128, "22": 0, "23": 0, "24": 0, "25": 200, "26": 0, "27": 0},
+        "combos": [],
+        "macros": {}
+      }
+    }
+  </script>
+  <script>
+    const exportsByName = JSON.parse(document.querySelector("#keymap-data").textContent);
+    const layerNames = {
+      Will: ["Base", "Numbers & symbols", "Navigation & media", "Device controls"],
+      Default: ["Base", "Alternate base", "Device controls", "Alternate controls"],
+    };
+
+    // The 1U firmware's Vial definition puts matrix column 1 after column 6 on the bottom row.
+    const bottomRow = [0, 2, 3, 4, 5, 6, 1, 7, 8, 9, 10, 11];
+    const positions = Array.from({ length: 48 }, (_, index) => {
+      const row = Math.floor(index / 12);
+      const column = index % 12;
+      return { row, column, matrixColumn: row === 3 ? bottomRow[column] : column };
+    });
+    const namedKeys = {
+      KC_GRAVE: ["`", "Grave accent"], KC_BSPACE: ["Bksp", "Backspace"],
+      KC_ESCAPE: ["Esc", "Escape"], KC_TAB: ["Tab", "Tab"], KC_ENTER: ["Enter", "Enter"],
+      KC_LSHIFT: ["Shift", "Left Shift"], KC_LCTRL: ["Ctrl", "Left Control"],
+      KC_LALT: ["Alt", "Left Alt / Option"], KC_LGUI: ["L GUI", "Left GUI (Command / Windows)"],
+      KC_RGUI: ["R GUI", "Right GUI (Command / Windows)"], KC_SPACE: ["Space", "Space"],
+      KC_DELETE: ["Del", "Delete"], KC_INSERT: ["Ins", "Insert"],
+      KC_HOME: ["Home", "Home"], KC_END: ["End", "End"],
+      KC_PGUP: ["PgUp", "Page Up"], KC_PGDOWN: ["PgDn", "Page Down"],
+      KC_LEFT: ["←", "Left arrow"], KC_DOWN: ["↓", "Down arrow"],
+      KC_UP: ["↑", "Up arrow"], KC_RIGHT: ["→", "Right arrow"],
+      KC_SCOLON: [";", "Semicolon"], KC_QUOTE: ["'", "Apostrophe"],
+      KC_COMMA: [",", "Comma"], KC_DOT: [".", "Period"],
+      KC_SLASH: ["/", "Slash"], KC_KP_SLASH: ["Num /", "Keypad slash"],
+      KC_KP_COMMA: ["Num ,", "Keypad comma"], KC_BSLASH: ["\\", "Backslash"],
+      KC_LBRACKET: ["[", "Left bracket"], KC_RBRACKET: ["]", "Right bracket"],
+      KC_MINUS: ["-", "Minus"], KC_EQUAL: ["=", "Equals"],
+      KC_BRID: ["Bri−", "Display brightness down"], KC_BRIU: ["Bri+", "Display brightness up"],
+      KC_MPRV: ["Prev", "Previous track"], KC_MPLY: ["Play", "Play or pause"],
+      KC_MNXT: ["Next", "Next track"], KC_MUTE: ["Mute", "Mute audio"],
+      KC_VOLD: ["Vol−", "Volume down"], KC_VOLU: ["Vol+", "Volume up"],
+      KC_WH_L: ["Scr ←", "Scroll left"], KC_WH_D: ["Scr ↓", "Scroll down"],
+      KC_WH_U: ["Scr ↑", "Scroll up"], KC_WH_R: ["Scr →", "Scroll right"],
+      RGB_MOD: ["RGB ◇", "Cycle RGB effect"], RGB_VAI: ["RGB +", "Increase RGB brightness"],
+      RGB_VAD: ["RGB −", "Decrease RGB brightness"], RGB_SPD: ["Spd −", "Decrease RGB effect speed"],
+      RGB_SPI: ["Spd +", "Increase RGB effect speed"],
+      USER08: ["LED", "Toggle LED lighting"], USER16: ["Logo ◇", "Cycle logo lighting effect"],
+      USER05: ["Batt", "Query battery status"], USER09: ["Reset", "Reset custom settings"],
+      USER11: ["Deb.", "Debounce adjustment"], USER12: ["Sleep", "Primary sleep control"],
+      KC_NO: ["×", "Disabled"], KC_TRNS: ["▽", "Transparent"],
+    };
+    const shifted = {
+      KC_SLASH: "?", KC_BSLASH: "|", KC_LBRACKET: "{", KC_RBRACKET: "}",
+      KC_MINUS: "_", KC_EQUAL: "+", KC_GRAVE: "~",
+    };
+    const connections = {
+      USER04: ["USB", "Select wired USB mode."],
+      USER01: ["BT 1", "Select Bluetooth channel 1. Hold this key for about 3 seconds to pair."],
+      USER02: ["BT 2", "Select Bluetooth channel 2. Hold this key for about 3 seconds to pair."],
+      USER03: ["BT 3", "Select Bluetooth channel 3. Hold this key for about 3 seconds to pair."],
+      USER00: ["2.4G", "Select 2.4 GHz receiver mode. Hold this key for about 3 seconds to pair."],
+    };
+
+    const get = (id) => document.getElementById(id);
+    const board = get("board");
+    const state = { profile: "Will", layer: 0, key: 41, highlight: [] };
+
+    function action(code) {
+      const layerTap = code.match(/^LT(\d+)\((.+)\)$/);
+      if (layerTap) {
+        const target = Number(layerTap[1]);
+        const tap = action(layerTap[2]);
+        return [tap[0], tap[1], `Tap for ${tap[1]}. Hold for layer ${target}.`, `Hold L${target}`, target];
+      }
+      const layerSwitch = code.match(/^(MO|TO)\((\d+)\)$/);
+      if (layerSwitch) {
+        const target = Number(layerSwitch[2]);
+        const momentary = layerSwitch[1] === "MO";
+        return [
+          `L${target}`, layerNames[state.profile][target],
+          momentary ? `Hold to activate layer ${target} until release.` : `Switch to layer ${target} and deactivate the other active layers.`,
+          momentary ? "Hold" : "Go to", target,
+        ];
+      }
+      if (code === "LSFT_T(KC_ESCAPE)") {
+        return ["Esc", "Escape / Left Shift", "Tap for Escape. Hold for Left Shift.", "Hold Shift"];
+      }
+      const shift = code.match(/^LSFT\((.+)\)$/);
+      if (shift) return [shifted[shift[1]], `Shift + ${action(shift[1])[1]}`, "Symbol shown for a US keyboard layout."];
+      if (connections[code]) return [connections[code][0], connections[code][0], connections[code][1]];
+      const macro = code.match(/^M(\d+)$/);
+      if (macro) {
+        const purpose = exportsByName[state.profile].macros[macro[1]];
+        return [code, purpose, `Types the saved ${purpose.toLowerCase()} as text.`];
+      }
+      if (code === "KC_NO") return ["×", "Disabled", "This position sends no keycode."];
+      return namedKeys[code] ?? [code.replace(/^KC_/, ""), code.replace(/^KC_/, "")];
+    }
+
+    function layerCodes(layer) {
+      const layout = exportsByName[state.profile].layout[layer];
+      return positions.map(({ row, matrixColumn }) => layout[row][matrixColumn]);
+    }
+
+    function button(text, className, handler) {
+      const element = document.createElement("button");
+      element.type = "button";
+      element.className = className;
+      element.textContent = text;
+      element.addEventListener("click", handler);
+      return element;
+    }
+
+    function displayLayer(layer, key = state.key, highlight = []) {
+      state.layer = layer;
+      state.key = key;
+      state.highlight = highlight;
+      renderBoard();
+    }
+
+    function locate(layer, indices) {
+      displayLayer(layer, indices[0], indices.length > 1 ? indices : []);
+      keyButtons[indices[0]].focus();
+    }
+
+    function inspect() {
+      const { row, column, matrixColumn } = positions[state.key];
+      const code = layerCodes(state.layer)[state.key];
+      const [label, title, description, , target] = action(code);
+      const baseCode = layerCodes(0)[state.key];
+
+      get("key-position").textContent = `R${row + 1} C${column + 1} · Matrix ${row},${matrixColumn}`;
+      get("key-title").textContent = title;
+      get("key-code").textContent = code;
+      get("key-description").textContent = code === "KC_TRNS"
+        ? `Falls through to the next active layer. With only layer 0 below, this is ${action(baseCode)[1]} (${baseCode}).`
+        : description ?? (title === label ? "Sends this key." : "");
+      const jump = get("jump");
+      jump.hidden = target === undefined;
+      jump.textContent = target === undefined ? "" : `Show L${target} · ${layerNames[state.profile][target]}`;
+      jump.onclick = () => locate(target, [state.key]);
+    }
+
+    function updateSelection() {
+      keyButtons.forEach((key, index) => {
+        key.setAttribute("aria-pressed", String(index === state.key));
+        key.dataset.highlight = String(state.highlight.includes(index));
+        key.tabIndex = index === state.key ? 0 : -1;
+      });
+      inspect();
+    }
+
+    const keyButtons = positions.map((_, index) =>
+      button("", "key", () => {
+        state.key = index;
+        state.highlight = [];
+        updateSelection();
+      })
+    );
+    board.append(...keyButtons);
+    board.addEventListener("keydown", (event) => {
+      const movement = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[event.key];
+      const current = keyButtons.indexOf(event.target);
+      if (!movement || current < 0) return;
+      event.preventDefault();
+      const { row, column } = positions[current];
+      const nextRow = Math.max(0, Math.min(3, row + movement[0]));
+      const nextColumn = Math.max(0, Math.min(11, column + movement[1]));
+      keyButtons[nextRow * 12 + nextColumn].focus();
+    });
+
+    function renderBoard() {
+      const codes = layerCodes(state.layer);
+      const base = layerCodes(0);
+      codes.forEach((code, index) => {
+        const key = keyButtons[index];
+        const transparent = code === "KC_TRNS";
+        const [label, title, , secondary] = action(transparent && get("inherited").checked ? base[index] : code);
+        const main = document.createElement("span");
+        main.textContent = label;
+        main.classList.toggle("long", label.length > 5);
+        key.replaceChildren(main);
+        if (secondary && !transparent) {
+          const note = document.createElement("small");
+          note.textContent = secondary;
+          key.append(note);
+        }
+        const isAction = /^(LT\d+|MO|TO|LSFT_T|M\d+|USER|RGB_)/.test(code);
+        key.dataset.kind = transparent ? "transparent" : code === "KC_NO" ? "disabled" : isAction ? "action" : "key";
+        key.dataset.code = code;
+        const { row, column } = positions[index];
+        const accessibleTitle = transparent && title !== "Transparent" ? `Transparent, base key ${title}` : title;
+        key.setAttribute("aria-label", `Row ${row + 1}, column ${column + 1}, ${accessibleTitle}`);
+      });
+      get("layer-title").textContent = `L${state.layer} · ${layerNames[state.profile][state.layer]}`;
+      get("inherited-control").hidden = !codes.includes("KC_TRNS");
+      layerButtons.forEach((element, index) => element.setAttribute("aria-pressed", String(index === state.layer)));
+      updateSelection();
+    }
+
+    function addShortcut(container, title, hint, handler) {
+      const element = button(title, "shortcut", handler);
+      const keys = document.createElement("kbd");
+      keys.textContent = hint;
+      element.append(" ", keys);
+      get(container).append(element);
+    }
+
+    function renderDetails() {
+      const active = exportsByName[state.profile];
+      const isWill = state.profile === "Will";
+      const deviceLayer = isWill ? 3 : 2;
+      const layerHint = isWill ? "Hold the bottom-left key for L3." : "Hold the bottom-left key on L0 for L2, or on L1 for L3.";
+      get("connection-hint").textContent = `${layerHint} Select a mode below to locate its key.`;
+      get("connection-list").replaceChildren();
+      for (const [code, [title]] of Object.entries(connections)) {
+        const index = layerCodes(deviceLayer).indexOf(code);
+        const baseCode = layerCodes(0)[index];
+        addShortcut("connection-list", title, action(baseCode)[0], () => locate(deviceLayer, [index]));
+      }
+
+      get("combo-list").replaceChildren();
+      get("combo-hint").textContent = active.combos.length
+        ? `Press both keys together. Combo term ${active.settings[2]} ms.`
+        : "No combos configured.";
+      for (const [, keys, output] of active.combos) {
+        const indices = keys.map((code) => layerCodes(0).indexOf(code));
+        const chord = keys.map((code) => action(code)[0]).join(" + ");
+        addShortcut("combo-list", chord, `→ ${action(output)[0]}`, () => locate(0, indices));
+      }
+
+      get("macro-list").replaceChildren();
+      const macros = Object.entries(active.macros);
+      get("macro-hint").textContent = macros.length ? "Type saved addresses from L2." : "No macros configured.";
+      for (const [slot, purpose] of macros) {
+        addShortcut("macro-list", purpose, `M${slot}`, () => locate(2, [layerCodes(2).indexOf(`M${slot}`)]));
+      }
+
+      get("export-summary").textContent =
+        `Vial protocol ${active.vial_protocol} · VIA protocol ${active.via_protocol} · Tapping term ${active.settings[7]} ms · No encoders, tap dances, key overrides, or alternate repeats assigned.`;
+      get("settings").replaceChildren(...Object.entries(active.settings).map(([id, value]) => {
+        const pair = document.createElement("div");
+        const term = document.createElement("dt");
+        const setting = document.createElement("dd");
+        term.textContent = `#${id}`;
+        setting.textContent = value;
+        pair.append(term, setting);
+        return pair;
+      }));
+    }
+
+    function setProfile(name) {
+      state.profile = name;
+      for (const [profile, control] of Object.entries(profileButtons)) {
+        control.setAttribute("aria-pressed", String(profile === name));
+      }
+      const source = get("source-link");
+      source.textContent = source.href = `${name}.vil`;
+      layerButtons.forEach((control, index) => {
+        const marker = document.createElement("span");
+        marker.textContent = `L${index}`;
+        control.replaceChildren(marker, layerNames[name][index]);
+      });
+      displayLayer(0);
+      renderDetails();
+    }
+
+    const profileButtons = Object.fromEntries(Object.keys(exportsByName).map((name) =>
+      [name, button(`${name}.vil`, "profile", () => setProfile(name))]
+    ));
+    get("profiles").append(...Object.values(profileButtons));
+    const layerButtons = layerNames.Will.map((_, index) => button("", "layer", () => displayLayer(index)));
+    get("layers").append(...layerButtons);
+    get("inherited").addEventListener("change", renderBoard);
+    setProfile("Will");
+  </script>
+</body>
+</html>

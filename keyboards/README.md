@@ -12,3 +12,7 @@
 
 - Default and custom settings for the nuphy 75% layout keyboard
 - Key mapping is created with [VIA](via.app)
+
+### Geonix Rev. 2.5
+
+- [Will keymap guide](geonix2.5/README.md) and [interactive layout viewer](geonix2.5/keymap.html) for the saved Vial layouts.
